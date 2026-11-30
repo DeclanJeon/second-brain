@@ -9,7 +9,7 @@
 **5단계 깊이 · 2자리 번호 · PARA 역할** 로 폴더를 고정하고,
 **Obsidian 볼트 + Excel 대장** 으로 에이전트가 무엇을 했는지 남기는 스킬
 
-[![Obsidian](https://img.shields.io/badge/Obsidian-1.15.1-7C3AED?logo=obsidian&logoColor=white)](#-볼트-구조)
+[![Obsidian](https://img.shields.io/badge/Obsidian-1.15.1-7C3AED?logo=obsidian&logoColor=white)](#-폴더-체계)
 [![Version](https://img.shields.io/badge/Version-1.0.0-1F6FEB)](CHANGELOG.md)
 [![Python](https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white)](#-스크립트)
 [![Bash](https://img.shields.io/badge/Bash-5-4EAA25?logo=gnubash&logoColor=white)](#-스크립트)
