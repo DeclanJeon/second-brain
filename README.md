@@ -10,7 +10,7 @@
 **Obsidian 볼트 + Excel 대장** 으로 에이전트가 무엇을 했는지 남기는 스킬
 
 [![Obsidian](https://img.shields.io/badge/Obsidian-1.15.1-7C3AED?logo=obsidian&logoColor=white)](#-폴더-체계)
-[![Version](https://img.shields.io/badge/Version-1.0.0-1F6FEB)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/Version-1.0.1-1F6FEB)](CHANGELOG.md)
 [![Python](https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white)](#-스크립트)
 [![Bash](https://img.shields.io/badge/Bash-5-4EAA25?logo=gnubash&logoColor=white)](#-스크립트)
 [![Runtimes](https://img.shields.io/badge/Runtimes-9-0F766E)](#-지원-런타임)
@@ -79,7 +79,18 @@ brain/
 
 ## 🚀 빠른 시작
 
-### 1. 시스템의 모든 에이전트에 설치
+### 1. 한 줄 설치 (clone + 런타임 연결)
+
+```bash
+DIR="$HOME/Documents/Projects/Products/01_Persnal_Work/second-brain"
+git clone https://github.com/DeclanJeon/second-brain.git "$DIR" && bash "$DIR/scripts/install.sh"
+```
+
+클론 위치는 원하는 곳으로 바꿔도 된다. `install.sh`는 자기 위치를 원본으로 잡고 설치된 런타임을 모두 찾아 복사 설치한다. 기존 클론이 있으면 `git pull` 후 `install.sh`만 다시 돌린다.
+
+### 2. 시스템의 모든 에이전트에 설치
+
+`install.sh`가 이미 한 일이지만, 원본을 고친 뒤 배포할 때는 이 두 줄만 다시 돌린다.
 
 ```bash
 bash scripts/install.sh --dry-run   # 바뀔 것만 확인
@@ -87,12 +98,12 @@ bash scripts/install.sh             # 스킬 복사 설치 + 상시 발동 규�
 ```
 
 설치된 런타임을 자동으로 찾아 `skills/second-brain`에 **실제 파일을 복사**하고, 각 에이전트 지침 파일에 상시 발동 규칙을 넣습니다.
-**원본과 내용이 같으면 건드리지 않고**, 다르면 원본 기준으로 동기화하며(대상에만 있는 파일은 제거), 심볼릭 링크가 걸려 있으면 실제 복사본으로 교쳌합니다. 여러 런타임이 지침 파일을 공유하면 **한 번만** 씁니다.
+**원본과 내용이 같으면 건드리지 않고**, 다르면 원본 기준으로 동기화하며(대상에만 있는 파일은 제거), 심볼릭 링크가 걸려 있으면 실제 복사본으로 교체합니다. 여러 런타임이 지침 파일을 공유하면 **한 번만** 씁니다.
 
 고칠 것은 항상 원본에서 고치고 `install.sh`를 다시 돌려 배포합니다. 복사본을 직접 고치면 다음 설치에서 되돌아갑니다.
 `--skills-only`는 지침 규칙 등록을 건너뜁니다. 심볼릭 링크 방식이 필요하면 `--symlink`.
 
-### 2. 볼트 만들기
+### 3. 볼트 만들기
 
 ```bash
 bash scripts/scaffold_vault.sh ~/brain
@@ -100,7 +111,7 @@ bash scripts/scaffold_vault.sh ~/brain
 
 멱등입니다. 기존 파일은 덮어쓰지 않고 없는 것만 만듭니다. Obsidian에서 **폴더 열기 → `~/brain`**.
 
-### 3. 작업 기록
+### 4. 작업 기록
 
 ```bash
 python3 scripts/log_agent_run.py \
@@ -121,7 +132,7 @@ python3 scripts/log_agent_run.py \
 
 **모델·제공자는 기억으로 적지 않습니다.** `--model` / `--provider`를 생략하면 `$PI_MODEL` / `$PI_PROVIDER`에서 읽고, 확인할 수 없으면 `(미기록)`으로 남깁니다. 틀린 모델명은 기록 전체를 쓸모없게 만듭니다.
 
-### 4. 하루 마감
+### 5. 하루 마감
 
 ```bash
 python3 scripts/daily_rollup.py --date 2026-12-01

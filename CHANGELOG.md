@@ -11,6 +11,7 @@
   - 예전 동작이 필요하면 `--symlink`.
   - `--links-only`는 `--skills-only`의 별칭으로 유지.
 - **지침 규칙의 경로**를 하드코딩에서 설치 시점의 원본 경로 기반으로 바꿈 — 스킬을 옮겨도 지침이 깨지지 않은 경로를 가리킨다.
+- **README** — 한 줄 설치(clone + install.sh) 안내 추가, 버전 배지를 1.0.1로 갱신.
 - **원본 위치 표기 정정** — `04_Skills/Skills-and-Automation/second-brain` → `01_Persnal_Work/second-brain`.
 
 ## v1.0.0 — 2026-12-01
