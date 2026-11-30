@@ -6,24 +6,26 @@ description: Use at the start and end of every agent task or session (any model,
 # Second Brain — 번호 기반 폴더 체계 + 에이전트 작업일지
 
 > **원본 위치**: `~/Documents/Projects/Products/01_Persnal_Work/second-brain/`
-> (원본을 옮겼다면 `scripts/install.sh`를 다시 돌린다. 링크·지침 경로가 이 위치를 따라 갱신된다.)
-> 각 런타임의 `skills/second-brain`은 여기를 가리키는 심볼릭 링크다. **링크 쪽이 아니라 원본을 고친다.**
-> 스크립트는 항상 원본 경로 기준으로 실행해야 볼트 경로·상대경로가 꿇리지 않는다.
+> 각 런타임의 `skills/second-brain`은 이 폴더의 **복사본**이다. 고칠 것은 원본에서 고치고 `scripts/install.sh`를 다시 돌려 배포한다. 복사본을 직접 고치면 다음 설치에서 되돌아간다.
+> 원본을 옮겼다면 같은 명령을 다시 돌린다. 설치본과 지침 경로가 새 위치를 따라 갱신된다.
 
-## 설치 — 시스템의 모든 에이전트에 자동 연결
+## 설치 — 시스템의 모든 에이전트에 설치
 
-스킬을 새로 복제했거나, 폴더를 옮겼거나, 새 에이전트를 설치했으면 이것만 돌린다.
+스킬을 새로 복제했거나, 폴더를 옮겼거나, 원본을 고쳤거나, 새 에이전트를 설치했으면 이것만 돌린다.
 
 ```bash
-bash scripts/install.sh            # 스킬 링크 + 상시발동 규칙
-bash scripts/install.sh --dry-run  # 바뀔 것만 확인
-bash scripts/install.sh --links-only
+bash scripts/install.sh               # 복사 설치 + 상시발동 규칙
+bash scripts/install.sh --dry-run     # 바뀔 것만 확인
+bash scripts/install.sh --skills-only # 스킬 설치만 (지침 규칙 등록 안 함)
+bash scripts/install.sh --symlink     # 심볼릭 링크 방식이 필요할 때
 ```
 
-- 설치된 런타임을 자동으로 찾아 `skills/second-brain` 심볼릭 링크를 건다(pi·codex·claude·gemini·opencode·hermes·omo).
-- 이미 올바른 링크면 건드리지 않고, 링크 대상이 틀렸으면 고친다.
-- 같은 이름의 **실제 디렉터리가 있으면 덮어쓰지 않고** 경고만 낸다.
+- 설치된 런타임을 자동으로 찾아 `skills/second-brain`에 **실제 파일을 복사**한다(pi·codex·claude·gemini·opencode·hermes·omo).
+- 원본과 내용이 같으면 아무것도 하지 않고, 다르면 원본 기준으로 동기화한다(대상에만 있는 파일은 제거).
+- 심볼릭 링크가 걸려 있으면 실제 복사본으로 교첌한다.
+- 원본 폴더 자신은 건드리지 않는다.
 - 상시 발동 규칙을 각 에이전트 지침 파일에 넣는다. 여러 런타임이 같은 지침 파일을 공유하면 **한 번만** 쓴다(중복 삽입 없음).
+- 에이전트는 복사본 경로에서도 스크립트를 그대로 실행할 수 있다(볼트 기본 경로 `~/brain` 기준).
 
 ## 이 스킬은 에이전트가 일할 때마다 발동한다
 
