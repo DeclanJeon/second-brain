@@ -18,6 +18,7 @@
 - **`dependency_scan.sh`** — 폴더 이동 전 XDG·실행 프로세스·systemd·심볼릭 링크·앱 설정·Wine 매핑을 검사하고 `PROTECTED` / `CAUTION` / `SAFE`로 판정한다.
 - **`SKILL.md`** — 발동 조건, 기록 프로토콜, 배치 판단표, 운영 사이클, 흔한 실수.
 - **`references/taxonomy.md`** — 번호 배정 절차, 명명 규칙, 깊이 규칙의 예외 경계, PARA 매핑, 근거.
+- **`LICENSE`** — MIT.
 
 ### 설계 원칙
 

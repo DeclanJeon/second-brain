@@ -15,6 +15,7 @@
 [![Bash](https://img.shields.io/badge/Bash-5-4EAA25?logo=gnubash&logoColor=white)](#-스크립트)
 [![Runtimes](https://img.shields.io/badge/Runtimes-9-0F766E)](#-지원-런타임)
 [![Ledger](https://img.shields.io/badge/Ledger-XLSX-217346?logo=microsoftexcel&logoColor=white)](#-대장-dashboard)
+[![License](https://img.shields.io/badge/License-MIT-22863A?logo=opensourceinitiative&logoColor=white)](LICENSE)
 
 [🚀 빠른 시작](#-빠른-시작) · [📁 폴더 체계](#-폴더-체계) · [📊 대장](#-대장-dashboard) · [🤖 런타임](#-지원-런타임) · [📚 스크립트](#-스크립트)
 
@@ -244,6 +245,6 @@ bash scripts/dependency_scan.sh "$HOME/Documents" --wine   # Wine 앱 매핑까�
 
 <div align="center">
 
-**v1.0.0** · [CHANGELOG](CHANGELOG.md)
+**v1.0.0** · [CHANGELOG](CHANGELOG.md) · [MIT License](LICENSE) · Copyright © 2026 Declan Jeon
 
 </div>
