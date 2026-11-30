@@ -5,7 +5,8 @@ description: Use at the start and end of every agent task or session (any model,
 
 # Second Brain — 번호 기반 폴더 체계 + 에이전트 작업일지
 
-> **원본 위치**: `~/Documents/Projects/Products/04_Skills/Skills-and-Automation/second-brain/`
+> **원본 위치**: `~/Documents/Projects/Products/01_Persnal_Work/second-brain/`
+> (원본을 옮겼다면 `scripts/install.sh`를 다시 돌린다. 링크·지침 경로가 이 위치를 따라 갱신된다.)
 > 각 런타임의 `skills/second-brain`은 여기를 가리키는 심볼릭 링크다. **링크 쪽이 아니라 원본을 고친다.**
 > 스크립트는 항상 원본 경로 기준으로 실행해야 볼트 경로·상대경로가 꿇리지 않는다.
 

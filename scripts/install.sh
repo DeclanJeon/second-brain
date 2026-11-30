@@ -96,12 +96,12 @@ for row in "${RUNTIMES[@]}"; do
       if [ "$DRY" -eq 1 ]; then
         printf '%-16s [dry] 규칙 추가 → %s\n' "" "${real#"$HOME"/}"
       else
-        cat >> "$real" <<'RULE'
+        sed "s|@@SKILL_MD@@|${SRC}/SKILL.md|" >> "$real" <<'RULE'
 
 ## Second Brain
 
 Every task or session: apply the `second-brain` skill. Read
-`~/Documents/Projects/Products/04_Skills/Skills-and-Automation/second-brain/SKILL.md`.
+`@@SKILL_MD@@`.
 Log the requirement at start and the result at the end to `~/brain/06_Agents`
 (ledger CSV + session note via `scripts/log_agent_run.py ... --build`), and use its
 numbered folder taxonomy for any file or folder decision. Model and provider come
