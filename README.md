@@ -17,7 +17,7 @@
 [![Ledger](https://img.shields.io/badge/Ledger-XLSX-217346?logo=microsoftexcel&logoColor=white)](#-대장-dashboard)
 [![License](https://img.shields.io/badge/License-MIT-22863A?logo=opensourceinitiative&logoColor=white)](LICENSE)
 
-[🚀 빠른 시작](#-빠른-시작) · [📁 폴더 체계](#-폴더-체계) · [📊 대장](#-대장-dashboard) · [🤖 런타임](#-지원-런타임) · [📚 스크립트](#-스크립트)
+[🚀 빠른 시작](#-빠른-시작) · [📁 폴더 체계](#-폴더-체계) · [📊 대장](#-대장-dashboard) · [🤖 런타임](#-지원-런타임) · [📚 스크립트](#-스크립트) · [🧰 문제 해결](docs/troubleshooting.md)
 
 </div>
 
@@ -210,13 +210,15 @@ bash scripts/dependency_scan.sh "$HOME/Documents" --wine   # Wine 앱 매핑까�
 
 여러 런타임이 같은 지침 파일을 심볼릭 링크로 공유하면 실제 경로 기준으로 중복을 감지해 **한 번만** 씁니다.
 
+스킬이 목록에 안 보이거나, 지침이 옛 경로를 가리키거나, 설치본이 자꾸 되돌아가면 **[설치 트러블슈팅](docs/troubleshooting.md)** 을 본다.
+
 ---
 
 ## 📚 스크립트
 
 | 스크립트 | 역할 |
 |---|---|
-| `install.sh` | 모든 런타임에 링크 + 상시 발동 규칙 (멱등, `--dry-run`) |
+| `install.sh` | 모든 런타임에 복사 설치 + 상시 발동 규칙 (멱등, `--dry-run`, `--skills-only`, `--symlink`) |
 | `scaffold_vault.sh` | Obsidian 볼트 골격 생성 (멱등) |
 | `log_agent_run.py` | 세션 1건 기록 → 원장 CSV + 세션 노트 |
 | `build_ledger.py` | CSV → Excel 대장 (대시보드·상세·일자별 + 차트) |
