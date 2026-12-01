@@ -9,41 +9,56 @@ description: Use at the start and end of every agent task or session (any model,
 > 각 런타임의 `skills/second-brain`은 이 폴더의 **복사본**이다. 고칠 것은 원본에서 고치고 `scripts/install.sh`를 다시 돌려 배포한다. 복사본을 직접 고치면 다음 설치에서 되돌아간다.
 > 원본을 옮겼다면 같은 명령을 다시 돌린다. 설치본과 지침 경로가 새 위치를 따라 갱신된다.
 
-## 설치 — 시스템의 모든 에이전트에 설치
+## 설치 — 시스템의 모든 에이전트에 설치 (Windows·macOS·Linux)
 
 스킬을 새로 복제했거나, 폴더를 옮겼거나, 원본을 고쳤거나, 새 에이전트를 설치했으면 이것만 돌린다.
 
 ```bash
-bash scripts/install.sh               # 복사 설치 + 상시발동 규칙
-bash scripts/install.sh --dry-run     # 바뀔 것만 확인
-bash scripts/install.sh --skills-only # 스킬 설치만 (지침 규칙 등록 안 함)
-bash scripts/install.sh --symlink     # 심볼릭 링크 방식이 필요할 때
+python3 scripts/install.py                 # 복사 설치 + 상시발동 규칙 (Windows: py scripts/install.py)
+python3 scripts/install.py --refresh-rules # 기존 ## Second Brain 규칙을 v2.0으로 갱신
+python3 scripts/install.py --dry-run       # 바뀔 것만 확인
+python3 scripts/install.py --skills-only   # 스킬 설치만 (지침 규칙 등록 안 함)
+python3 scripts/install.py --symlink       # 심볼릭 링크 방식이 필요할 때
 ```
 
+- Linux·macOS에서는 `bash scripts/install.sh` 래퍼도 동일하게 동작한다(macOS Bash 3.2 포함).
 - 설치된 런타임을 자동으로 찾아 `skills/second-brain`에 **실제 파일을 복사**한다(pi·codex·claude·gemini·opencode·hermes·omo).
 - 원본과 내용이 같으면 아무것도 하지 않고, 다르면 원본 기준으로 동기화한다(대상에만 있는 파일은 제거).
-- 심볼릭 링크가 걸려 있으면 실제 복사본으로 교첌한다.
+- 심볼릭 링크가 걸려 있으면 실제 복사본으로 교체한다.
 - 원본 폴더 자신은 건드리지 않는다.
 - 상시 발동 규칙을 각 에이전트 지침 파일에 넣는다. 여러 런타임이 같은 지침 파일을 공유하면 **한 번만** 쓴다(중복 삽입 없음).
-- 에이전트는 복사본 경로에서도 스크립트를 그대로 실행할 수 있다(볼트 기본 경로 `~/brain` 기준).
+- 에이전트는 복사본 경로에서도 스크립트를 그대로 실행할 수 있다(볼트 기본 경로 `$SECOND_BRAIN_VAULT` 또는 `~/brain` 기준).
 
-## 이 스킬은 에이전트가 일할 때마다 발동한다
+## 에이전트 세컨드브레인 루프 (`Recall → Work → Capture → Log`)
 
-작업을 시작하면 **무엇을 요구받았는지**, 작업을 마치면 **무엇을 했는지**를 원장에 남긴다.
-사람이 나중에 "그날 어떤 에이전트가 어떤 모델로 무슨 일을 했나"를 되찾는 것이 목적이다.
-산출물은 다시 만들 수 있지만, 그날의 맥락은 기록하지 않으면 사라진다.
+이 스킬은 단순 작업일지가 아니라 에이전트가 **과거 기억을 조회하고 새 지식을 축적하는 세컨드브레인**이다.
 
-| 시점 | 하는 일 |
-|---|---|
-| 작업 시작 | 요구사항을 한 줄로 확정하고 시작 시각을 잡는다 |
-| 작업 종료 | `log_agent_run.py`로 원장(CSV) + 세션 노트를 남기고 `--build`로 대장을 갱신한다 |
-| 하루 종료 | 여러 세션을 `06_Agents/02_Daily/YYYY-MM-DD.md` 한 장으로 묶는다 |
+| 단계 | 하는 일 | 명령 |
+|---|---|---|
+| 1. **Recall (작업 전)** | 과거 결정·실패 교훈·프로젝트 맥락 조회 | `python3 scripts/brain_recall.py --brief --query "<주제>"` |
+| 2. **Work (작업 중)** | 기존 결정·제약을 참고해 작업 수행 | — |
+| 3. **Capture (발견 시)** | 재사용할 지식·결정·교훈을 PARA 폴더에 저장 | `python3 scripts/capture_note.py --kind lesson --title "..."` |
+| 4. **Log (작업 종료)** | 원장(CSV) + 세션 노트 + 대장(xlsx) 갱신 | `python3 scripts/log_agent_run.py ... --decisions ... --lessons ... --build` |
+| 하루 종료 | 여러 세션을 `06_Agents/02_Daily/YYYY-MM-DD.md` 한 장으로 묶는다 | `python3 scripts/daily_rollup.py` |
+| 주기 점검 | 볼트 깊이·파일 수·원장·세션 노트 정합성 점검 및 인덱스 갱신 | `python3 scripts/vault_audit.py` / `brain_recall.py --write-index` |
+
+### 에이전트 읽기/쓰기 경계
+
+| 영역 | 권한 | 비고 |
+|---|---|---|
+| `00_Inbox` | 읽기 + 쓰기 | `capture_note.py --kind inbox` |
+| `01_Projects` / `02_Areas` / `03_Resources` | 읽기 + 추가 | 기존 사용자 노트 무단 덮어쓰기 금지 (`--update-if-exists` 시 `## 메모` 보존) |
+| `04_Journal`, `05_Meta` | 읽기 전용 | 사람 개인 저널 및 템플릿(`scaffold_vault.py` 최초 생성 제외) |
+| `06_Agents` | 읽기 + 쓰기 | 원장·세션 노트·일일 요약·`brain-index.md` |
+| `99_Archive` | 기본 검색 제외 | `--include-archive` 지정 시만 조회 |
 
 ```bash
 python3 scripts/log_agent_run.py \
   --agent pi --model claude-sonnet-4.5 \
   --requirement "한 줄 요구사항" \
   --tasks "한 일1; 한 일2" --output "산출물 경로" \
+  --decisions "핵심 결정1" --lessons "주의할 점1" \
+  --next "다음 할 일1" --related "[[관련-노트]]" \
   --status 완료 --tags 태그1,태그2 \
   --start 14:00 --end 15:20 --build
 ```
@@ -105,10 +120,10 @@ python3 scripts/daily_rollup.py --date 2026-12-01   # 기본값 = 오늘
 
 하위 단계도 같은 규칙: `01_Projects/01_성경릴스-시즌2/01_대본/`.
 
-볼트 생성은 스크립트로 한다(멱등, 기존 파일 보존):
+볼트 생성은 스크립트로 한다(크로스플랫폼, 멱등, 기존 파일 보존):
 
 ```bash
-bash scripts/scaffold_vault.sh ~/brain
+python3 scripts/scaffold_vault.py ~/brain   # Linux/macOS는 bash scripts/scaffold_vault.sh 가능
 ```
 
 Obsidian: 폴더 열기 → `~/brain`. 첨부는 `05_Meta/attachments`, 새 노트는 `00_Inbox`로 이미 설정된다.
@@ -139,8 +154,8 @@ Obsidian: 폴더 열기 → `~/brain`. 첨부는 `05_Meta/attachments`, 새 노�
 옮기기 전에 **시스템이 그 경로를 쓰고 있는지** 실제로 확인한다. 추측하지 않는다.
 
 ```bash
-bash scripts/dependency_scan.sh "/path/to/folder"
-bash scripts/dependency_scan.sh "/home/user/Documents" --wine   # Wine 앱 매핑까지
+python3 scripts/dependency_scan.py "/path/to/folder"
+python3 scripts/dependency_scan.py "/home/user/Documents" --wine   # Linux Wine 앱 매핑까지
 ```
 
 | 판정 | 의미 | 조치 |
@@ -156,19 +171,19 @@ bash scripts/dependency_scan.sh "/home/user/Documents" --wine   # Wine 앱 매�
 | 실수 | 왜 문제인가 | 대신 |
 |---|---|---|
 | 캡처하면서 분류 | 캡처가 느려져서 안 하게 된다 | Inbox에 던지고 주 1회 정리 |
-| 폴더를 더 만든다 | 깊이·개수가 늘어 찾기가 어려워진다 | 기존 6개 중 하나의 하위로 넣거나 태그·링크 사용 |
+| 폴더를 더 만든다 | 깊이·개수가 늘어 찾기가 어려워진다 | 기존 7개(`00`~`06`) 또는 `99` 하위로 넣거나 태그·링크 사용 |
 | 새 분류 체계를 또 도입 | 이미 하던 사람이 멈춘 지점 | 번호 규칙 유지, 이름만 조정 |
 | 끝난 일을 삭제 | 판단 비용이 크고 복구가 안 된다 | `99_Archive`로 내린다 |
 | 코드 저장소를 템플릿에 맞춤 | 빌드·스크립트·절대경로가 깨진다 | 저장소 내부 구조는 그대로 둔다 |
 | 이름에 공백·`&`·`|` 사용 | 스크립트·백업에서 깨진다 | `-` 또는 `_` |
 | 날짜 형식 혼용 | 정렬이 깨진다 | `YYYY-MM-DD` 하나만 |
 | 실패한 작업을 기록하지 않음 | 같은 실수를 반복하고, 시도 횟수가 보이지 않는다 | 상태 `실패`로 남긴다 |
-| 모델명을 기억으로 적기 | 틀린 모델명은 히스토리의 신뢰를 깬다 | 환경변수에서 읽는다. 모르면 `(미기록)` |
+| 모델명을 기억으로 적기 | 틀린 모델명은 히스토리의 신뢰를 깬다 | `$PI_MODEL`·`$AGENT_MODEL` 등 환경변수에서 읽는다. 모르면 `(미기록)` |
 | xlsx를 직접 편집 | 다음 생성 때 덮어써진다 | CSV를 고치고 재생성 |
 
 ## 빠른 참조
 
-- 파일명: `YYYY-MM-DD 제목.md` (저널), `제목.md` (그 외)
+- 파일명: `YYYY-MM-DD-제목.md` (저널, 레거시 `YYYY-MM-DD 제목.md` 허용), `제목.md` (그 외)
 - 노트 연결: `[[위키링크]]` — 폴더를 더 파지 말고 링크를 쓴다
 - 폴더 안 파일이 99개를 넘으면 → 하위 폴더 `01_…`, `02_…`로 쪼갠다
 - 상세 명명 규칙·번호 배정 절차·근거: `references/taxonomy.md`

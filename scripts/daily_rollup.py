@@ -9,9 +9,13 @@ from __future__ import annotations
 import argparse
 import csv
 import re
+import sys
 from collections import Counter
 from datetime import datetime
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from _platform import configure_stdio, default_vault  # noqa: E402
 
 STATUS_ORDER = {"완료": 0, "부분": 1, "진행": 2, "중단": 3, "실패": 4}
 
@@ -27,11 +31,26 @@ def split_cell(v: str) -> list[str]:
     return [x.strip() for x in (v or "").split(";") if x.strip()]
 
 
+def md_cell(v: str) -> str:
+    return str(v).replace("\r", " ").replace("\n", " ").replace("|", "\\|")
+
+
+def validate_date(value: str) -> str:
+    value = (value or "").strip()
+    if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", value):
+        raise SystemExit(f"날짜 형식 오류: {value} (YYYY-MM-DD)")
+    try:
+        datetime.strptime(value, "%Y-%m-%d")
+    except ValueError as exc:
+        raise SystemExit(f"유효하지 않은 날짜: {value} (YYYY-MM-DD)") from exc
+    return value
+
+
 def keep_memo(path: Path) -> str:
     if not path.exists():
         return ""
     text = path.read_text(encoding="utf-8")
-    m = re.search(r"^## 메모\s*$(.*?)(?=^## |\Z)", text, re.M | re.S)
+    m = re.search(r"^## 메모\s*$(.*)\Z", text, re.M | re.S)
     if not m:
         return ""
     body = m.group(1).strip()
@@ -47,6 +66,10 @@ def render(date: str, rows: list[dict], memo: str) -> str:
     )
     statuses = Counter(r.get("status", "").strip() for r in rows if r.get("status", "").strip())
 
+    summary = f"**{len(rows)}건 · {total // 60}시간 {total % 60}분**"
+    if agents:
+        summary += " · " + " · ".join(f"{a} {c}건" for a, c in agents.most_common())
+
     out = [
         "---",
         "type: agent-daily",
@@ -58,32 +81,33 @@ def render(date: str, rows: list[dict], memo: str) -> str:
         "",
         f"# {date} 에이전트 작업일지",
         "",
-        f"**{len(rows)}건 · {total // 60}시간 {total % 60}분** · "
-        + " · ".join(f"{a} {c}건" for a, c in agents.most_common()),
+        summary,
         "",
-        "| 모델 | 세션 |",
-        "|---|---|",
     ]
-    for m, c in models.most_common():
-        out.append(f"| {m} | {c} |")
-    out.append("")
+    if models:
+        out += ["| 모델 | 세션 |", "|---|---|"]
+        for m, c in models.most_common():
+            out.append(f"| {md_cell(m)} | {c} |")
+        out.append("")
+    elif not rows:
+        out += ["_기록된 세션이 없습니다._", ""]
     if statuses:
         out.append("상태: " + " · ".join(f"{s} {c}" for s, c in
                                         sorted(statuses.items(), key=lambda x: STATUS_ORDER.get(x[0], 9))))
         out.append("")
 
     out += ["## 타임라인", "", "| 시간 | 소요 | 에이전트 | 모델 | 요구사항 | 상태 |", "|---|---|---|---|---|---|"]
-    for r in sorted(rows, key=lambda r: r.get("start", "") or "99:99"):
+    for r in sorted(rows, key=lambda r: (r.get("start", "") or "99:99", r.get("id", ""))):
         span = f"{r.get('start') or '?'}–{r.get('end') or '?'}"
-        req = r.get("requirement", "") or "(미기록)"
+        req = md_cell(r.get("requirement", "") or "(미기록)").replace("[", "\\[").replace("]", "\\]")
         note = r.get("note", "")
         if note:
             stem = Path(note).stem
             req = f"[[{stem}|{req}]]"
-        status = r.get("status", "")
+        status = md_cell(r.get("status", ""))
         mark = {"완료": "✅", "부분": "🟡", "진행": "▶", "중단": "⏸", "실패": "❌"}.get(status, "")
-        out.append(f"| {span} | {to_int(r.get('minutes', ''))}분 | {r.get('agent', '')} | "
-                   f"{r.get('model', '')} | {req} | {mark} {status} |")
+        out.append(f"| {span} | {to_int(r.get('minutes', ''))}분 | {md_cell(r.get('agent', ''))} | "
+                   f"{md_cell(r.get('model', ''))} | {req} | {mark} {status} |")
 
     outputs = []
     for r in rows:
@@ -107,10 +131,12 @@ def render(date: str, rows: list[dict], memo: str) -> str:
 
 
 def main() -> int:
+    configure_stdio()
     p = argparse.ArgumentParser()
     p.add_argument("--date", default=datetime.now().strftime("%Y-%m-%d"))
-    p.add_argument("--vault", default=str(Path.home() / "brain"))
+    p.add_argument("--vault", default=str(default_vault()))
     a = p.parse_args()
+    date = validate_date(a.date)
 
     vault = Path(a.vault).expanduser()
     csv_path = vault / "06_Agents" / "00_Ledger" / "agent-worklog.csv"
@@ -119,11 +145,11 @@ def main() -> int:
 
     with csv_path.open(encoding="utf-8-sig", newline="") as fh:
         rows = [r for r in csv.DictReader(fh)
-                if (r.get("date") or "").strip() == a.date and (r.get("id") or "").strip()]
+                if (r.get("date") or "").strip() == date and (r.get("id") or "").strip()]
 
-    out = vault / "06_Agents" / "02_Daily" / f"{a.date}.md"
+    out = vault / "06_Agents" / "02_Daily" / f"{date}.md"
     out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(render(a.date, rows, keep_memo(out)), encoding="utf-8")
+    out.write_text(render(date, rows, keep_memo(out)), encoding="utf-8")
     print(f"일일 요약: {out} ({len(rows)}건)")
     return 0
 

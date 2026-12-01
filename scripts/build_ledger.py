@@ -8,16 +8,24 @@ CSV를 고친 뒤 이 스크립트를 다시 돌리면 대장이 갱신된다.
 from __future__ import annotations
 
 import csv
+import os
 import sys
 from collections import Counter, defaultdict
 from datetime import datetime
 from pathlib import Path
 
-from openpyxl import Workbook
-from openpyxl.chart import BarChart, Reference
-from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
-from openpyxl.utils import get_column_letter
-from openpyxl.worksheet.table import Table, TableStyleInfo
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from _platform import configure_stdio, default_vault  # noqa: E402
+
+try:
+    from openpyxl import Workbook
+    from openpyxl.chart import BarChart, Reference
+    from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
+    from openpyxl.utils import get_column_letter
+    from openpyxl.worksheet.table import Table, TableStyleInfo
+except ModuleNotFoundError as exc:
+    print("openpyxl이 필요합니다. 실행: pip install -r requirements.txt", file=sys.stderr)
+    raise SystemExit(1) from exc
 
 COLUMNS = [
     ("id", "ID", 14),
@@ -62,8 +70,8 @@ def to_int(v: str) -> int:
         return 0
 
 
-def style_header(ws, row: int, ncols: int) -> None:
-    for c in range(1, ncols + 1):
+def style_header(ws, row: int, ncols: int, start_col: int = 1) -> None:
+    for c in range(start_col, start_col + ncols):
         cell = ws.cell(row=row, column=c)
         cell.fill = HEAD_FILL
         cell.font = HEAD_FONT
@@ -128,12 +136,7 @@ def build(vault: Path) -> Path:
     m0 = start
     for j, head in enumerate(["모델", "세션"], start=6):
         dash.cell(row=m0, column=j, value=head)
-    style_header(dash, m0, 2)
-    # 헤더 서식이 4열까지 칠해지므로 다시 지정
-    for j in (6, 7):
-        c = dash.cell(row=m0, column=j)
-        c.fill = HEAD_FILL
-        c.font = HEAD_FONT
+    style_header(dash, m0, 2, start_col=6)
     for i, (model, cnt) in enumerate(by_model.most_common(), start=m0 + 1):
         dash.cell(row=i, column=6, value=model)
         dash.cell(row=i, column=7, value=cnt)
@@ -155,7 +158,11 @@ def build(vault: Path) -> Path:
     for j, head in enumerate(heads, start=1):
         dash.cell(row=r0, column=j, value=head)
     style_header(dash, r0, len(heads))
-    recent = sorted(rows, key=lambda r: (r.get("date", ""), r.get("start", "")), reverse=True)[:10]
+    recent = sorted(
+        rows,
+        key=lambda r: (r.get("date", ""), r.get("start", ""), r.get("id", "")),
+        reverse=True,
+    )[:10]
     for i, r in enumerate(recent, start=r0 + 1):
         dash.cell(row=i, column=1, value=r.get("date", ""))
         dash.cell(row=i, column=2, value=f"{r.get('start', '')}–{r.get('end', '')}")
@@ -167,7 +174,7 @@ def build(vault: Path) -> Path:
         for c in range(1, len(heads) + 1):
             dash.cell(row=i, column=c).border = BORDER
 
-    for col, w in {"A": 18, "B": 8, "C": 12, "D": 26, "E": 60, "F": 18, "G": 9}.items():
+    for col, w in {"A": 18, "B": 8, "C": 12, "D": 26, "E": 60, "F": 34, "G": 9}.items():
         dash.column_dimensions[col].width = w
 
     # 차트: 에이전트별 세션 수
@@ -182,7 +189,7 @@ def build(vault: Path) -> Path:
         chart.add_data(data, titles_from_data=True)
         chart.set_categories(cats)
         chart.legend = None
-        dash.add_chart(chart, "F15")
+        dash.add_chart(chart, "I8")
 
     # ------------------------------------------------------------------ 상세
     det = wb.create_sheet("Ledger")
@@ -199,7 +206,7 @@ def build(vault: Path) -> Path:
             det.cell(row=i, column=j, value=v)
         det.row_dimensions[i].height = 30
         for j in range(1, len(COLUMNS) + 1):
-            det.cell(row=i, column=j).alignment = Alignment(vertical="top", wrap_text=j in (8, 9, 10))
+            det.cell(row=i, column=j).alignment = Alignment(vertical="top", wrap_text=j in (9, 10, 11))
             det.cell(row=i, column=j).border = BORDER
     det.freeze_panes = "A2"
     if rows:
@@ -236,12 +243,19 @@ def build(vault: Path) -> Path:
     for col, w in {"A": 13, "B": 8, "C": 10, "D": 46, "E": 52}.items():
         daily.column_dimensions[col].width = w
 
-    wb.save(out)
+    tmp_out = out.with_name(f".{out.stem}.{os.getpid()}.tmp.xlsx")
+    try:
+        wb.save(tmp_out)
+        os.replace(tmp_out, out)
+    finally:
+        if tmp_out.exists():
+            tmp_out.unlink(missing_ok=True)
     return out
 
 
 def main() -> int:
-    vault = Path(sys.argv[1]).expanduser() if len(sys.argv) > 1 else Path.home() / "brain"
+    configure_stdio()
+    vault = Path(sys.argv[1]).expanduser() if len(sys.argv) > 1 else default_vault()
     out = build(vault)
     print(f"대장 생성: {out}")
     return 0

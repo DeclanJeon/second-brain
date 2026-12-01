@@ -42,7 +42,7 @@ find ~ -maxdepth 5 -xtype l 2>/dev/null | grep second-brain   # 깨진 링크만
 → 원본에서 `bash scripts/install.sh`.
 
 ### 지침이 옛 경로를 가리킨다
-원본을 옮기면 지침 파일에 적힌 `SKILL.md` 경로가 죽는다. 규칙 블록은 자동으로 고쳐지지 않는다(중복 삽입 방지).
+원본을 옮기면 `install.sh`를 다시 실행할 때 `## Second Brain` 섹션 내부의 `SKILL.md` 경로를 새 위치로 자동 갱신한다(다른 규칙 섹션은 건드리지 않음). 수동으로 확인하려면 아래 명령을 쓴다.
 
 ```bash
 grep -rn "second-brain" ~/.free-pi/agent/AGENTS.md ~/.agents/DEVELOPMENT-WORKFLOWS.md
@@ -96,7 +96,8 @@ bash scripts/install.sh --symlink
 |---|---|
 | `원장이 없습니다` (daily_rollup·build_ledger) | 볼트/원장이 아직 없다 → `bash scripts/scaffold_vault.sh ~/brain` |
 | 볼트 구조가 없다 | `log_agent_run.py`는 원장 폴더를 새로 만들지만, 볼트 골격·템플릿은 `scaffold_vault.sh`가 만든다 |
-| `--vault` 위치가 다름 | `--vault <볼트 경로>` 또는 기본 `~/brain` 사용 |
+| `--vault` 위치가 다름 | `--vault <볼트 경로>` 또는 환경변수 `SECOND_BRAIN_VAULT` 지정 (기본 `~/brain`) |
+| Windows/macOS 실행 | Bash 3.2/Windows에서는 `install.py`, `scaffold_vault.py`, `dependency_scan.py`를 `python3` (Windows: `py`)로 직접 실행 |
 | 모델명이 `(미기록)` | `$PI_MODEL` / `$PI_PROVIDER`가 비어 있다. `--model` / `--provider`로 넘긴다 |
 | 대장(xlsx)만 갱신됨 | 일일 요약은 별도다 → `python3 scripts/daily_rollup.py` |
 | 같은 세션이 두 번 | 원장은 append-only다. CSV에서 중복 행을 지우고 `--build`로 대장을 재생성한다 |

@@ -1,5 +1,33 @@
 # Changelog
 
+## v2.0.0 — 2026-12-01
+
+### Windows · macOS · Linux 크로스플랫폼 + 에이전트 세컨드브레인 전환
+
+- **크로스플랫폼 코어 (`_platform.py`, `install.py`, `scaffold_vault.py`, `dependency_scan.py`)**:
+  - POSIX(`fcntl`) / Windows(`msvcrt`) / 폴백(`O_EXCL`) 파일 락, UTF-8 콘솔 출력(`configure_stdio`), `$SECOND_BRAIN_VAULT` 기본 볼트 지원, `.as_posix()` 상대경로 정규화.
+  - 기존 `.sh` 파일은 macOS Bash 3.2에서도 동작하는 얇은 POSIX 래퍼로 전환.
+  - `dependency_scan.py`에 macOS(`LaunchAgents`, `lsof`, 표준 폴더) 및 Windows(`Startup`, `AppData`, 정션/심볼릭 링크) 검사 추가.
+- **에이전트 세컨드브레인 루프 (`Recall → Work → Capture → Log`)**:
+  - `scripts/brain_recall.py` 추가 — 키워드/태그/스코프별 검색, `--scope lessons` 실패·교훈 조회, `--brief` 컨텍스트 브리핑, `--write-index`(`06_Agents/03_Reports/brain-index.md`) 생성.
+  - `scripts/capture_note.py` 추가 — `inbox`/`project`/`area`/`resource`/`decision`/`lesson` 노트 생성, 깊이 5·경로 탈출 검증, `--update-if-exists` 시 `## 메모` 보존.
+  - `scripts/log_agent_run.py`에 `--decisions`, `--lessons`, `--next`, `--related` 옵션 추가(14열 CSV 스키마 하위 호환 유지).
+  - `scaffold_vault.py`에 `05_Meta/templates/decision.md` 및 `lesson.md` 템플릿 추가.
+- **문서·테스트**: `docs/design-v2.0.md` 작성, `SKILL.md`/`README.md`/`references/taxonomy.md`/`docs/troubleshooting.md` v2.0 반영, `tests/test_second_brain.py` 크로스플랫폼 및 Recall/Capture 테스트 확장.
+
+## v1.1.0 — 2026-12-01
+
+### 안정성·감사·테스트 보강 (P0~P3 일괄 개선)
+
+- **`scaffold_vault.sh`** — 초기 `agent-worklog.csv`를 UTF-8 BOM 포함 14열(`provider` 포함) 스키마로 통일.
+- **`dependency_scan.sh`** — `mktemp -d` + `trap` 정리, systemd `%h`/`$HOME` 치환 및 유닛명 보존, `--wine` 결과의 `PROTECTED` 판정 반영, `$HOME` 보호 분기 독립.
+- **`build_ledger.py` & `requirements.txt`** — `openpyxl` 미설치 시 안내 후 종료, `style_header(..., start_col=1)`로 `m0` 모델 표 헤더 버그 수정, `F`열 너비 `34` 및 차트 위치 `I8` 조정, `recent` 정렬에 `id` 타이브레이커 추가, `wrap_text` 열 인덱스(`9, 10, 11`) 보정, 임시 파일 + `os.replace()` 원자적 저장.
+- **`install.sh`** — `.pytest_cache` 제외, `## Second Brain` 섹션 내부 `SKILL.md` 경로 자동 갱신, 검증 실패 시 non-zero 종료.
+- **`log_agent_run.py`** — `--date`·`HH:MM` 범위 검증, 다중 런타임 환경변수 폴백, YAML/Markdown 이스케이프, `fcntl.flock` 동시성 잠금, `max+1` ID 채번 및 노트 덮어쓰기 방지, `--update RUN_ID`(`## 메모` 보존) 추가.
+- **`daily_rollup.py`** — `--date` 검증, `## 메모` EOF까지 보존, 0건 출력 정돈, `id` 타이브레이커 및 Markdown 이스케이프.
+- **`vault_audit.py` & `tests/test_second_brain.py`** — 읽기 전용 볼트 감사 도구 및 격리된 `pytest` 회귀 테스트 스위트 추가.
+- **문서** — `docs/design-v1.1.md` 작성 및 `SKILL.md`·`README.md`·`references/taxonomy.md`·`docs/troubleshooting.md` 정합성 수정.
+
 ## v1.0.1 — 2026-12-01
 
 ### 설치 방식을 복사 설치로 변경

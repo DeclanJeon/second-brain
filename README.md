@@ -10,9 +10,9 @@
 **Obsidian 볼트 + Excel 대장** 으로 에이전트가 무엇을 했는지 남기는 스킬
 
 [![Obsidian](https://img.shields.io/badge/Obsidian-1.15.1-7C3AED?logo=obsidian&logoColor=white)](#-폴더-체계)
-[![Version](https://img.shields.io/badge/Version-1.0.1-1F6FEB)](CHANGELOG.md)
-[![Python](https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white)](#-스크립트)
-[![Bash](https://img.shields.io/badge/Bash-5-4EAA25?logo=gnubash&logoColor=white)](#-스크립트)
+[![Version](https://img.shields.io/badge/Version-2.0.0-1F6FEB)](CHANGELOG.md)
+[![Platform](https://img.shields.io/badge/Platform-Windows%20%7C%20macOS%20%7C%20Linux-4EAA25)](#-스크립트)
+[![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)](#-스크립트)
 [![Runtimes](https://img.shields.io/badge/Runtimes-9-0F766E)](#-지원-런타임)
 [![Ledger](https://img.shields.io/badge/Ledger-XLSX-217346?logo=microsoftexcel&logoColor=white)](#-대장-dashboard)
 [![License](https://img.shields.io/badge/License-MIT-22863A?logo=opensourceinitiative&logoColor=white)](LICENSE)
@@ -218,12 +218,15 @@ bash scripts/dependency_scan.sh "$HOME/Documents" --wine   # Wine 앱 매핑까�
 
 | 스크립트 | 역할 |
 |---|---|
-| `install.sh` | 모든 런타임에 복사 설치 + 상시 발동 규칙 (멱등, `--dry-run`, `--skills-only`, `--symlink`) |
-| `scaffold_vault.sh` | Obsidian 볼트 골격 생성 (멱등) |
-| `log_agent_run.py` | 세션 1건 기록 → 원장 CSV + 세션 노트 |
-| `build_ledger.py` | CSV → Excel 대장 (대시보드·상세·일자별 + 차트) |
+| `install.py` (`install.sh`) | Windows·macOS·Linux 런타임에 복사 설치 + 상시 발동 규칙 (`--refresh-rules`, `--dry-run`, `--skills-only`, `--symlink`) |
+| `scaffold_vault.py` (`scaffold_vault.sh`) | Obsidian 볼트 골격 및 템플릿(`decision.md`, `lesson.md` 포함) 생성 (멱등) |
+| `brain_recall.py` | 에이전트용 과거 지식·결정·실패 교훈 조회 및 브리핑 (`--brief`, `--scope lessons`, `--write-index`) |
+| `capture_note.py` | 에이전트 발견 지식을 PARA 폴더(`00`~`03`)에 저장·연결 |
+| `log_agent_run.py` | 세션 1건 기록·수정(`--update`, `--decisions`, `--lessons`, `--next`, `--related`) → 원장 CSV + 세션 노트 |
+| `build_ledger.py` | CSV → Excel 대장 (`Dashboard`·`Ledger`·`Daily` + 차트) |
 | `daily_rollup.py` | 하루 요약 노트 생성 (메모 블록 보존) |
-| `dependency_scan.sh` | 이동 전 의존성 검사 (`PROTECTED` / `CAUTION` / `SAFE`) |
+| `vault_audit.py` | 볼트 깊이·파일 수·원장·세션 노트 무결성 감사 (`--json`) |
+| `dependency_scan.py` (`dependency_scan.sh`) | 이동 전 의존성 검사 (`PROTECTED` / `CAUTION` / `SAFE`, `--json`) |
 
 ---
 
@@ -240,7 +243,7 @@ bash scripts/dependency_scan.sh "$HOME/Documents" --wine   # Wine 앱 매핑까�
 | 실수 | 왜 문제인가 | 대신 |
 |---|---|---|
 | 캡처하면서 분류 | 캡처가 느려져 안 하게 된다 | Inbox에 던지고 주 1회 정리 |
-| 폴더를 더 만든다 | 깊이·개수가 늘어 찾기 어려워진다 | 기존 6개 하위로 넣거나 링크·태그 사용 |
+| 폴더를 더 만든다 | 깊이·개수가 늘어 찾기 어려워진다 | 기존 7개(`00`~`06`)·`99` 하위로 넣거나 링크·태그 사용 |
 | 끝난 일을 삭제 | 판단 비용이 크고 복구가 안 된다 | `99_Archive`로 내린다 |
 | 코드 저장소를 템플릿에 맞춤 | 빌드·스크립트·절대경로가 깨진다 | 저장소 내부 구조는 그대로 |
 | 실패한 작업을 기록하지 않음 | 같은 실수를 반복한다 | 상태 `실패`로 남긴다 |
@@ -261,6 +264,6 @@ bash scripts/dependency_scan.sh "$HOME/Documents" --wine   # Wine 앱 매핑까�
 
 <div align="center">
 
-**v1.0.0** · [CHANGELOG](CHANGELOG.md) · [MIT License](LICENSE) · Copyright © 2026 Declan Jeon
+**v2.0.0** · [CHANGELOG](CHANGELOG.md) · [MIT License](LICENSE) · Copyright © 2026 Declan Jeon
 
 </div>
